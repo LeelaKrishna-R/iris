@@ -343,6 +343,19 @@ def test_wait_free_returns_when_the_call_ends(iris, monkeypatch):
     assert iris_cli.run(["wait-free"]) == (0, "Not on a call.") and answers == []
 
 
+@pytest.mark.parametrize("wait", ["nan", "0", "-3", "301", "inf"])
+def test_ask_wait_she_cant_keep_is_usage_and_shows_no_card(iris, wait):
+    assert iris_cli.run(["ask", "--wait", wait, "Deploy?"]) == (
+        64, "--wait is how long her card waits for your click: 5 to 300 seconds.")
+    assert iris == []
+
+
+@pytest.mark.parametrize("seconds", ["nan", "0", "-1", "26", "inf"])
+def test_listen_for_longer_than_she_listens_is_usage(iris, seconds):
+    assert iris_cli.run(["listen", seconds]) == (64, "listen waits 1 to 25 seconds for what you say to her.")
+    assert iris == []
+
+
 @pytest.mark.parametrize("limit", ["nan", "inf", "-5", "90000"])
 def test_wait_free_limit_that_isnt_a_wait_is_usage_and_asks_nothing(iris, limit):
     assert iris_cli.run(["wait-free", limit]) == (64, "wait-free waits 0 to 86400 seconds (0 checks once).")

@@ -104,6 +104,8 @@ def run(argv: list[str], stdin=None) -> tuple[int, str]:
             rest = [a for a in rest if a != "--json"]
             if rest[:1] == ["--wait"]:
                 wait, rest = float(rest[1]), rest[2:]          # a missing or non-number value is usage (64)
+                if not 5 <= wait <= 300:                        # "nan" and "0" were quietly clamped to her 5 s floor
+                    return 64, "--wait is how long her card waits for your click: 5 to 300 seconds."
             if not rest:
                 return 64, USAGE
             out = m.t_ask({"action": " ".join(rest), "title": "A script asks", "seconds": wait})
@@ -131,7 +133,10 @@ def run(argv: list[str], stdin=None) -> tuple[int, str]:
             # silence is 1, so `if said=$(iris listen 10); then …` acts only on an answer
             as_json = "--json" in rest
             rest = [a for a in rest if a != "--json"]
-            out = m.t_listen({"seconds": float(rest[0]) if rest else 20})
+            seconds = float(rest[0]) if rest else 20.0      # a non-number is usage (64)
+            if not 1 <= seconds <= 25:                         # past 25 s she'd stop listening early, without a word
+                return 64, "listen waits 1 to 25 seconds for what you say to her."
+            out = m.t_listen({"seconds": seconds})
             code = 1 if out.startswith("Nothing was said") else 0
             return code, (_listen_json(out) if as_json else out)
     except m.IrisUnreachable as e:
